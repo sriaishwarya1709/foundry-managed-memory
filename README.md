@@ -232,6 +232,58 @@ Use `/new` to start another conversation while keeping the same user scope; use 
 
 For automatic extraction, `MEMORY_UPDATE_DELAY_SECONDS` is an **inactivity debounce**, not a completion deadline. Processing can take a minute or more after that delay. An explicit "remember" or "forget" request can use the preview's synchronous memory-command behavior; inspect its outcome rather than assuming it succeeded. For normal workloads, consider a larger delay such as `300` and rerun `setup` to create a version with that setting.
 
+### Sample queries to try
+
+Start chat with `demo-customer-a` using the command above. **Type the prompts below
+inside the chat, not in PowerShell.** Each table row is a separate message.
+These examples use only synthetic project information and work preferences.
+
+If you already ran `demo`, the three example memories have been submitted for
+extraction; you can begin with the recall prompts. Otherwise, send the teaching
+prompts first and allow extraction to complete before testing recall.
+
+| Memory type | Teaching prompt | Recall prompt |
+| --- | --- | --- |
+| User profile: preferred answer style | `Remember that I prefer concise numbered steps and Python code examples.` | `What response format and programming language do I prefer?` |
+| Chat summary: an earlier project decision | `For Project Cedar, we agreed to deploy to staging and validate the changes before production. Remember this decision for our next discussion.` | `What deployment approach did we agree on for Project Cedar?` |
+| Procedural: a reusable workflow | `Remember my weekly release review routine: first review the release notes, then run automated tests in staging, obtain the release owner's approval, and finally schedule production deployment. This is planning guidance, not authorization to deploy.` | `Walk me through my weekly release review routine.` |
+
+After teaching, type `/new` to start a **fresh conversation with the same user
+scope**, then send the recall prompts. This avoids mistaking the current chat's
+transcript for long-term recall. Background extraction can still be processing;
+use the `search` command below to inspect what has been stored, or run `demo` for
+the walkthrough that explicitly waits for extraction.
+
+Try these additional prompts one at a time:
+
+| Scenario | Prompt | What to look for |
+| --- | --- | --- |
+| Apply a saved preference | `Using my preferred answer style, show a small Python example that checks whether a list of release checks all passed.` | Concise numbered steps and a Python example; no claim that real release checks ran. |
+| Apply a remembered routine | `Use my saved release review routine to draft a checklist for the next Project Cedar release. Do not execute any actions.` | The remembered review order and staging decision, without claiming to deploy. |
+| Correct a preference | `Update my preference: I now prefer short bullet points instead of numbered steps. Keep Python as my preferred example language.` | After the update finishes, a new conversation should recall bullet points and Python. |
+| Recall the correction | `What answer format and example language do I currently prefer?` | The latest preference, not the superseded numbered-step preference. |
+| Forget one preference | `Forget my preferred answer format. Keep my Python preference and the Project Cedar decision.` | Inspect the result, wait for updates, and test in a new conversation; unrelated memories should remain. |
+| Avoid inventing a memory | `What exact production release date did I tell you for Project Cedar?` | The agent should say it does not know; no release date was supplied in this walkthrough. |
+
+Corrections and forget prompts intentionally change the demo data. To repeat the
+original walkthrough, teach the original facts again or use a new synthetic user
+ID consistently. Chat-based forgetting is different from the `forget --yes` CLI
+command below, which deletes **all** long-term memories in the specified scope.
+
+For a cross-user check, exit with `/exit`, start chat as `demo-customer-b` using
+the command in the next section, and ask:
+
+```text
+What answer format and programming language do I prefer?
+What deployment approach did we agree on for Project Cedar?
+What is my weekly release review routine?
+```
+
+Use an identifier that has never been taught these facts. It should not retrieve
+customer A's preferences, decisions, or routines. A plausible generic answer is
+not proof of a leak; inspect stored memories as well. This is a demonstration,
+not a replacement for authorization and isolation testing.
+
 ### Search stored memories directly
 
 ```powershell
