@@ -136,16 +136,19 @@ Example override: add `chatCapacity=5 embeddingCapacity=5` after `--parameters`.
 
 ### Verified Sweden Central configuration
 
-The sample was deployed successfully in Sweden Central on December 1, 2026,
-using the following overrides because that subscription had available `gpt-4o` quota:
+The deployed sample in Sweden Central was updated to **GPT-4.1**, version
+`2025-04-14`, on December 1, 2026. This matches the Bicep defaults:
 
 ```powershell
-az deployment group create --name $deploymentName --resource-group $resourceGroup --template-file .\infra\main.bicep --parameters principalId=$principalId location=swedencentral chatModelName=gpt-4o chatModelVersion=2024-11-20
+az deployment group create --name $deploymentName --resource-group $resourceGroup --template-file .\infra\main.bicep --parameters principalId=$principalId location=swedencentral
 ```
 
-Both deployments used `GlobalStandard` with capacity `10`. Live extraction completed
-and a new conversation recalled the response preferences, Project Cedar decision,
-and release review routine. This verifies the walkthrough for that deployment,
+The `chat` deployment uses `gpt-4.1`; `embedding` uses `text-embedding-3-small`.
+Both deployments use `GlobalStandard` with capacity `10`. The model replacement
+kept the `chat` deployment name, so both the agent and the existing memory store
+use GPT-4.1 without recreating the store or deleting memories. Existing memories
+remained retrievable; live extraction and fresh-conversation recall also completed
+after the switch. This verifies the walkthrough for that deployment,
 not availability or semantic correctness in every subscription. Global Standard
 does not guarantee inference processing stays within Sweden.
 
